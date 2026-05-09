@@ -1,0 +1,200 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Dashboard - HR Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4 mb-0">
+                <i class="bi bi-speedometer2 text-primary"></i> Tableau de Bord
+            </h1>
+            <p class="text-muted">Vue d'ensemble de la gestion des ressources humaines</p>
+        </div>
+    </div>
+
+    <!-- Statistiques principales -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="stat-label">Total Employés</div>
+                    <p class="stat-number">{{ total_employes }}</p>
+                    <i class="bi bi-people fs-1 opacity-25 float-end"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body">
+                    <div class="stat-label">Départements</div>
+                    <p class="stat-number">{{ total_departements }}</p>
+                    <i class="bi bi-building fs-1 opacity-25 float-end"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="stat-label">Masse Salariale</div>
+                    <p class="stat-number">{{ masse_salariale_totale|floatformat:0 }}</p>
+                    <small>MAD / mois</small>
+                    <i class="bi bi-cash-stack fs-1 opacity-25 float-end"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card stat-card bg-info text-white">
+                <div class="card-body">
+                    <div class="stat-label">Recrutements (30j)</div>
+                    <p class="stat-number">{{ employes_recents }}</p>
+                    <i class="bi bi-person-plus fs-1 opacity-25 float-end"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Statistiques par département -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-building text-primary"></i> Masse Salariale par Département
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Département</th>
+                                    <th>Employés</th>
+                                    <th>Masse Salariale</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dept in stats_departements %}
+                                <tr>
+                                    <td><strong>{{ dept.nom_service }}</strong></td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ dept.nombre_employes }}</span>
+                                    </td>
+                                    <td>{{ dept.masse_salariale|default:0|floatformat:2 }} MAD</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">
+                                        Aucun département
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques par poste -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-briefcase text-success"></i> Répartition par Type de Poste
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Type de Poste</th>
+                                    <th>Nombre</th>
+                                    <th>Total Salaires</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in stats_postes %}
+                                <tr>
+                                    <td><strong>{{ stat.type_poste }}</strong></td>
+                                    <td>
+                                        <span class="badge bg-success">{{ stat.nombre }}</span>
+                                    </td>
+                                    <td>{{ stat.salaire_moyen|floatformat:2 }} MAD</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">
+                                        Aucune donnée
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Derniers employés -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history text-info"></i> Derniers Employés Ajoutés
+                    </h5>
+                    <a href="{% url 'employees:liste_employes' %}" class="btn btn-primary btn-sm">
+                        Voir tous <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Poste</th>
+                                    <th>Département</th>
+                                    <th>Date d'embauche</th>
+                                    <th>Salaire</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for emp in derniers_employes %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'employees:detail_employe' emp.id %}">
+                                            <strong>{{ emp.nom_complet }}</strong>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-custom bg-light text-dark">
+                                            {{ emp.get_type_poste_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ emp.departement|default:"—" }}</td>
+                                    <td>{{ emp.date_embauche|date:"d/m/Y" }}</td>
+                                    <td><strong>{{ emp.salaire|floatformat:2 }} MAD</strong></td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        Aucun employé
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

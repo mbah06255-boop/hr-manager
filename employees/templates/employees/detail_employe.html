@@ -1,0 +1,274 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}{{ employe.nom_complet }} - HR Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'employees:liste_employes' %}" class="btn btn-outline-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Retour à la liste
+            </a>
+            <h1 class="display-4 mb-0">
+                <i class="bi bi-person-badge text-primary"></i> {{ employe.nom_complet }}
+            </h1>
+            <p class="text-muted">Profil détaillé de l'employé</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Informations personnelles -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person"></i> Informations Personnelles
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if employe.photo %}
+                    <div class="text-center mb-3">
+                        <img src="{{ employe.photo.url }}" 
+                             alt="{{ employe.nom_complet }}" 
+                             class="img-fluid rounded-circle"
+                             style="max-width: 150px;">
+                    </div>
+                    {% endif %}
+                    
+                    <table class="table table-sm">
+                        <tr>
+                            <th width="40%">Nom :</th>
+                            <td>{{ employe.nom }}</td>
+                        </tr>
+                        <tr>
+                            <th>Prénom :</th>
+                            <td>{{ employe.prenom }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email :</th>
+                            <td>
+                                <a href="mailto:{{ employe.email }}">{{ employe.email }}</a>
+                            </td>
+                        </tr>
+                        {% if employe.telephone %}
+                        <tr>
+                            <th>Téléphone :</th>
+                            <td>{{ employe.telephone }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+
+            <!-- Formation -->
+            <div class="card mt-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-mortarboard"></i> Formation
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <strong>Dernier diplôme :</strong><br>
+                        <span class="badge bg-success">{{ employe.get_dernier_diplome_display }}</span>
+                    </p>
+                    {% if employe.document_diplome %}
+                    <a href="{{ employe.document_diplome.url }}" 
+                       class="btn btn-sm btn-outline-success"
+                       target="_blank">
+                        <i class="bi bi-file-pdf"></i> Télécharger le diplôme
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations professionnelles -->
+        <div class="col-md-8 mb-4">
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-briefcase"></i> Informations Professionnelles
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="bi bi-bookmark"></i> Type de poste :</strong><br>
+                                <span class="badge bg-info text-dark fs-6">
+                                    {{ employe.get_type_poste_display }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="bi bi-building"></i> Département :</strong><br>
+                                {% if employe.departement %}
+                                {{ employe.departement.nom_service }}
+                                {% else %}
+                                <span class="text-muted">Non assigné</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="bi bi-cash"></i> Salaire mensuel :</strong><br>
+                                <span class="fs-4 text-success">
+                                    {{ employe.salaire|floatformat:2 }} MAD
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="bi bi-calendar"></i> Date d'embauche :</strong><br>
+                                {{ employe.date_embauche|date:"d/m/Y" }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="bi bi-hourglass-split"></i> Ancienneté :</strong><br>
+                                <span class="badge bg-secondary fs-6">
+                                    {{ employe.get_anciennete_str }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="bi bi-toggle-on"></i> Statut :</strong><br>
+                                {% if employe.actif %}
+                                <span class="badge bg-success fs-6">Actif</span>
+                                {% else %}
+                                <span class="badge bg-danger fs-6">Inactif</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contrats -->
+            <div class="card mb-3">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-text"></i> Contrats ({{ contrats.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if contrats %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Date début</th>
+                                    <th>Date fin</th>
+                                    <th>Salaire initial</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for contrat in contrats %}
+                                <tr>
+                                    <td>{{ contrat.get_type_contrat_display }}</td>
+                                    <td>{{ contrat.date_debut|date:"d/m/Y" }}</td>
+                                    <td>
+                                        {% if contrat.date_fin %}
+                                        {{ contrat.date_fin|date:"d/m/Y" }}
+                                        {% else %}
+                                        <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ contrat.salaire_initial|floatformat:2 }} MAD</td>
+                                    <td>
+                                        {% if contrat.actif %}
+                                        <span class="badge bg-success">Actif</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Terminé</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Aucun contrat enregistré</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Historique des salaires -->
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-graph-up"></i> Évolution des Salaires ({{ historique_salaires.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if historique_salaires %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Ancien salaire</th>
+                                    <th>Nouveau salaire</th>
+                                    <th>Augmentation</th>
+                                    <th>Raison</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for hist in historique_salaires %}
+                                <tr>
+                                    <td>{{ hist.date_modification|date:"d/m/Y" }}</td>
+                                    <td>{{ hist.ancien_salaire|floatformat:2 }} MAD</td>
+                                    <td>{{ hist.nouveau_salaire|floatformat:2 }} MAD</td>
+                                    <td>
+                                        {% if hist.get_augmentation_pourcent > 0 %}
+                                        <span class="text-success">
+                                            <i class="bi bi-arrow-up"></i> 
+                                            +{{ hist.get_augmentation_pourcent|floatformat:2 }}%
+                                        </span>
+                                        {% else %}
+                                        <span class="text-danger">
+                                            <i class="bi bi-arrow-down"></i> 
+                                            {{ hist.get_augmentation_pourcent|floatformat:2 }}%
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>{{ hist.raison|default:"—" }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Aucune modification de salaire</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'employees:modifier_employe' employe.id %}" 
+               class="btn btn-warning btn-lg">
+                <i class="bi bi-pencil"></i> Modifier cet employé
+            </a>
+            <a href="{% url 'employees:telecharger_fiche_pdf' employe.id %}" 
+               class="btn btn-danger btn-lg">
+                <i class="bi bi-file-pdf"></i> Télécharger PDF
+            </a>
+            <a href="{% url 'employees:liste_employes' %}" class="btn btn-secondary btn-lg">
+                <i class="bi bi-arrow-left"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

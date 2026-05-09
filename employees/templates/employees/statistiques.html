@@ -1,0 +1,363 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Statistiques - HR Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4 mb-0">
+                <i class="bi bi-graph-up text-primary"></i> Statistiques Détaillées
+            </h1>
+            <p class="text-muted">Analyses et rapports RH avec graphiques interactifs</p>
+        </div>
+    </div>
+
+    <!-- Ancienneté moyenne -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3 class="text-muted mb-0">Ancienneté Moyenne</h3>
+                    <p class="display-3 text-primary mb-0">
+                        {{ anciennete_moyenne_annees|floatformat:1 }} ans
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="row mb-4">
+        <!-- Graphique Masse Salariale par Département -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-building"></i> Masse Salariale par Département
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartDepartements" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique Répartition par Type de Poste -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-briefcase"></i> Répartition par Type de Poste
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartPostes" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique Distribution par Diplôme -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-mortarboard"></i> Distribution par Niveau de Diplôme
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartDiplomes" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableaux détaillés -->
+    <div class="row">
+        <!-- Tableau Masse salariale par département -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-table"></i> Détails par Département
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Département</th>
+                                    <th class="text-center">Employés</th>
+                                    <th class="text-end">Masse Salariale</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dept in stats_departements %}
+                                {% if dept.masse_salariale %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ dept.nom_service }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ dept.lieu }}</small>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary">{{ dept.nombre_employes }}</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong>{{ dept.masse_salariale|floatformat:2 }} MAD</strong>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">
+                                        Aucune donnée disponible
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau Répartition par type de poste -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-table"></i> Détails par Type de Poste
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Type de Poste</th>
+                                    <th class="text-center">Nombre</th>
+                                    <th class="text-end">Masse Salariale</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in stats_postes %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ stat.type_poste }}</strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success">{{ stat.nombre }}</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong>{{ stat.masse_salariale|floatformat:2 }} MAD</strong>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">
+                                        Aucune donnée disponible
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <a href="{% url 'employees:dashboard' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-speedometer2"></i> Retour au Dashboard
+            </a>
+            <a href="{% url 'employees:liste_employes' %}" class="btn btn-secondary btn-lg">
+                <i class="bi bi-people"></i> Voir les Employés
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+// Préparer les données pour les graphiques
+const departements = [
+    {% for dept in stats_departements %}
+    {% if dept.masse_salariale %}
+    {
+        nom: "{{ dept.nom_service }}",
+        employes: {{ dept.nombre_employes }},
+        masse_salariale: {{ dept.masse_salariale|default:0 }}
+    },
+    {% endif %}
+    {% endfor %}
+];
+
+const postes = [
+    {% for stat in stats_postes %}
+    {
+        type: "{{ stat.type_poste }}",
+        nombre: {{ stat.nombre }},
+        masse_salariale: {{ stat.masse_salariale|default:0 }}
+    },
+    {% endfor %}
+];
+
+const diplomes = [
+    {% for stat in stats_diplomes %}
+    {
+        niveau: "{{ stat.dernier_diplome }}",
+        nombre: {{ stat.nombre }}
+    },
+    {% endfor %}
+];
+
+// Couleurs modernes
+const colors = {
+    primary: '#3498db',
+    success: '#2ecc71',
+    warning: '#f39c12',
+    danger: '#e74c3c',
+    info: '#1abc9c',
+    purple: '#9b59b6',
+    orange: '#e67e22',
+    teal: '#16a085'
+};
+
+const colorPalette = [
+    colors.primary,
+    colors.success,
+    colors.warning,
+    colors.danger,
+    colors.info,
+    colors.purple,
+    colors.orange,
+    colors.teal
+];
+
+// 1. Graphique Masse Salariale par Département (Barres horizontales)
+if (departements.length > 0) {
+    const ctxDept = document.getElementById('chartDepartements').getContext('2d');
+    new Chart(ctxDept, {
+        type: 'bar',
+        data: {
+            labels: departements.map(d => d.nom),
+            datasets: [{
+                label: 'Masse Salariale (MAD)',
+                data: departements.map(d => d.masse_salariale),
+                backgroundColor: colorPalette.slice(0, departements.length),
+                borderColor: colorPalette.slice(0, departements.length),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Masse salariale: ' + context.parsed.x.toLocaleString() + ' MAD';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value.toLocaleString() + ' MAD';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// 2. Graphique Répartition par Type de Poste (Camembert)
+if (postes.length > 0) {
+    const ctxPostes = document.getElementById('chartPostes').getContext('2d');
+    new Chart(ctxPostes, {
+        type: 'doughnut',
+        data: {
+            labels: postes.map(p => p.type),
+            datasets: [{
+                data: postes.map(p => p.nombre),
+                backgroundColor: colorPalette.slice(0, postes.length),
+                borderColor: '#fff',
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((context.parsed / total) * 100).toFixed(1);
+                            return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// 3. Graphique Distribution par Diplôme (Barres)
+if (diplomes.length > 0) {
+    const ctxDiplomes = document.getElementById('chartDiplomes').getContext('2d');
+    new Chart(ctxDiplomes, {
+        type: 'bar',
+        data: {
+            labels: diplomes.map(d => d.niveau),
+            datasets: [{
+                label: 'Nombre d\'employés',
+                data: diplomes.map(d => d.nombre),
+                backgroundColor: colors.warning,
+                borderColor: colors.warning,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}{{ titre }} - HR Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'employees:liste_employes' %}" class="btn btn-outline-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Retour à la liste
+            </a>
+            <h1 class="display-5">
+                <i class="bi bi-person-plus text-primary"></i> {{ titre }}
+            </h1>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="row">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil"></i> Formulaire Employé
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Informations personnelles -->
+                        <h6 class="border-bottom pb-2 mb-3">
+                            <i class="bi bi-person"></i> Informations Personnelles
+                        </h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nom *</label>
+                                {{ form.nom }}
+                                {% if form.nom.errors %}
+                                <div class="text-danger">{{ form.nom.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Prénom *</label>
+                                {{ form.prenom }}
+                                {% if form.prenom.errors %}
+                                <div class="text-danger">{{ form.prenom.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Email *</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                <div class="text-danger">{{ form.email.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Téléphone</label>
+                                {{ form.telephone }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Photo</label>
+                            {{ form.photo }}
+                        </div>
+
+                        <!-- Informations professionnelles -->
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">
+                            <i class="bi bi-briefcase"></i> Informations Professionnelles
+                        </h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Type de Poste *</label>
+                                {{ form.type_poste }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Département</label>
+                                {{ form.departement }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Salaire Mensuel (MAD) *</label>
+                                {{ form.salaire }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date d'Embauche *</label>
+                                {{ form.date_embauche }}
+                            </div>
+                        </div>
+
+                        <!-- Formation -->
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">
+                            <i class="bi bi-mortarboard"></i> Formation
+                        </h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Dernier Diplôme *</label>
+                                {{ form.dernier_diplome }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Document Diplôme (PDF)</label>
+                                {{ form.document_diplome }}
+                            </div>
+                        </div>
+
+                        <!-- Statut -->
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">
+                            <i class="bi bi-toggle-on"></i> Statut
+                        </h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    {{ form.actif }}
+                                    <label class="form-check-label">
+                                        Employé actif
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date de Sortie</label>
+                                {{ form.date_sortie }}
+                            </div>
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'employees:liste_employes' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> {{ action }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

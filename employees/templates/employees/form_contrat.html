@@ -1,0 +1,84 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}{{ titre }} - HR Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'employees:liste_employes' %}" class="btn btn-outline-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+            <h1 class="display-5">
+                <i class="bi bi-file-text text-warning"></i> {{ titre }}
+            </h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 offset-lg-3">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil"></i> Formulaire Contrat
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Employé *</label>
+                            {{ form.employe }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Type de Contrat *</label>
+                            {{ form.type_contrat }}
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Date de Début *</label>
+                                {{ form.date_debut }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date de Fin</label>
+                                {{ form.date_fin }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Salaire Initial (MAD) *</label>
+                            {{ form.salaire_initial }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Document Contrat (PDF)</label>
+                            {{ form.document_contrat }}
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.actif }}
+                                <label class="form-check-label">
+                                    Contrat actif
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'employees:liste_employes' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-circle"></i> Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

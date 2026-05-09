@@ -1,0 +1,200 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Liste des Employés - HR Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4 mb-0">
+                <i class="bi bi-people text-primary"></i> Liste des Employés
+            </h1>
+            <p class="text-muted">Gérer et rechercher vos employés</p>
+        </div>
+    </div>
+
+    <!-- Messages de succès/erreur -->
+    {% if messages %}
+    <div class="row">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Barre de recherche et filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <!-- Recherche -->
+                <div class="col-md-4">
+                    <label class="form-label">
+                        <i class="bi bi-search"></i> Rechercher
+                    </label>
+                    <input type="text" 
+                           name="search" 
+                           class="form-control" 
+                           placeholder="Nom, prénom, email..." 
+                           value="{{ search_query }}">
+                </div>
+
+                <!-- Filtre Type de Poste -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        <i class="bi bi-briefcase"></i> Type de Poste
+                    </label>
+                    <select name="type_poste" class="form-select">
+                        <option value="">Tous les postes</option>
+                        {% for code, libelle in types_poste %}
+                        <option value="{{ code }}" {% if selected_type_poste == code %}selected{% endif %}>
+                            {{ libelle }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Filtre Département -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        <i class="bi bi-building"></i> Département
+                    </label>
+                    <select name="departement" class="form-select">
+                        <option value="">Tous les départements</option>
+                        {% for dept in departements %}
+                        <option value="{{ dept.id }}" {% if selected_departement == dept.id|stringformat:"s" %}selected{% endif %}>
+                            {{ dept.nom_service }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Filtre Diplôme -->
+                <div class="col-md-2">
+                    <label class="form-label">
+                        <i class="bi bi-mortarboard"></i> Diplôme
+                    </label>
+                    <select name="diplome" class="form-select">
+                        <option value="">Tous</option>
+                        {% for code, libelle in diplomes %}
+                        <option value="{{ code }}" {% if selected_diplome == code %}selected{% endif %}>
+                            {{ libelle }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Boutons -->
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-filter"></i> Filtrer
+                    </button>
+                    <a href="{% url 'employees:liste_employes' %}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Réinitialiser
+                    </a>
+                    <a href="{% url 'employees:ajouter_employe' %}" class="btn btn-success float-end">
+                        <i class="bi bi-plus-circle"></i> Nouvel Employé
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des employés -->
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="bi bi-list-ul"></i> 
+                {{ employes.count }} employé(s) trouvé(s)
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nom Complet</th>
+                            <th>Type de Poste</th>
+                            <th>Département</th>
+                            <th>Email</th>
+                            <th>Salaire</th>
+                            <th>Ancienneté</th>
+                            <th>Diplôme</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in employes %}
+                        <tr>
+                            <td>
+                                <strong>{{ emp.nom_complet }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-info text-dark">
+                                    {{ emp.get_type_poste_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if emp.departement %}
+                                <i class="bi bi-building"></i> {{ emp.departement.nom_service }}
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>
+                                    <i class="bi bi-envelope"></i> {{ emp.email }}
+                                </small>
+                            </td>
+                            <td>
+                                <strong>{{ emp.salaire|floatformat:2 }} MAD</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ emp.get_anciennete_str }}
+                                </span>
+                            </td>
+                            <td>
+                                <small>{{ emp.get_dernier_diplome_display }}</small>
+                            </td>
+                            <td>
+                                <a href="{% url 'employees:detail_employe' emp.id %}" 
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Voir détails">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'employees:modifier_employe' emp.id %}" 
+                                   class="btn btn-sm btn-outline-warning"
+                                   title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'employees:supprimer_employe' emp.id %}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   title="Archiver"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir archiver cet employé ?');">
+                                    <i class="bi bi-archive"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                                <p class="text-muted">Aucun employé trouvé</p>
+                                <a href="{% url 'employees:ajouter_employe' %}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle"></i> Ajouter un employé
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

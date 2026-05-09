@@ -1,0 +1,59 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}{{ titre }} - HR Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'employees:dashboard' %}" class="btn btn-outline-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+            <h1 class="display-5">
+                <i class="bi bi-building text-success"></i> {{ titre }}
+            </h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 offset-lg-3">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil"></i> Formulaire Département
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nom du Service *</label>
+                            {{ form.nom_service }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Responsable</label>
+                            {{ form.responsable }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Lieu *</label>
+                            {{ form.lieu }}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'employees:dashboard' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
